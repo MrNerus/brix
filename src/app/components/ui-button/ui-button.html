@@ -1,0 +1,10 @@
+<button
+    [type]="type()"
+    [class]="'ui-btn ' + cls()"
+    [attr.data-variant]="variant()"
+    [attr.data-size]="size()"
+    [disabled]="disabled()"
+    (click)="click.emit($event)"
+>
+    <ng-content></ng-content>
+</button>

@@ -1,0 +1,7 @@
+.form { display: flex; flex-direction: column; gap: 1rem; max-width: 24rem; }
+.kv-form {
+    display: grid; 
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    max-width: 24rem;
+}

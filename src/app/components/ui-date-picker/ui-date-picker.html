@@ -1,0 +1,11 @@
+<input
+    type="date"
+    class="ui-date"
+    [class]="cls()"
+    [min]="min()"
+    [max]="max()"
+    [value]="valueAsString()"
+    [disabled]="_disabled()"
+    (change)="onChangeDate($event)"
+    (blur)="onTouched()"
+/>

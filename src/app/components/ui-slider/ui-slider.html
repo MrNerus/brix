@@ -1,0 +1,23 @@
+<div class="ui-slider" [class]="cls()">
+    <div class="ui-slider__track">
+        <div
+            class="ui-slider__range"
+            [style.width.%]="pct()"
+        ></div>
+        <input
+            class="ui-slider__input"
+            type="range"
+            [min]="min()"
+            [max]="max()"
+            [step]="step()"
+            [value]="_value() ?? min()"
+            [disabled]="_disabled()"
+            (input)="onRange($event)"
+            (change)="onTouched()"
+        />
+    </div>
+    <div class="ui-slider__labels">
+        <span>{{ min() }}</span>
+        <span>{{ max() }}</span>
+    </div>
+</div>

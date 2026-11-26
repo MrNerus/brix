@@ -1,0 +1,14 @@
+<select
+    [class]="'ui-select ' + cls()"
+    [disabled]="_disabled()"
+    [value]="_value() ?? ''"
+    (change)="onChangeEvent($event)"
+    (blur)="onTouched()"
+>
+    @if (placeholder()) {
+        <option value="" disabled [selected]="_value() == null">{{ placeholder() }}</option>
+    }
+    @for (opt of options(); track opt.value) {
+        <option [value]="opt.value" [disabled]="!!opt.disabled">{{ opt.label }}</option>
+    }
+</select>

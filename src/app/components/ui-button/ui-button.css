@@ -1,0 +1,85 @@
+:host { display: inline-block; }
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--ui-font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+  outline: none;
+  transition: background var(--ui-transition), color var(--ui-transition),
+              border-color var(--ui-transition), box-shadow var(--ui-transition);
+}
+
+.ui-btn:focus-visible {
+  box-shadow: var(--ui-ring);
+}
+
+.ui-btn:disabled {
+  pointer-events: none;
+  opacity: var(--ui-disabled-opacity);
+}
+
+/* Sizes */
+.ui-btn[data-size="sm"]   { height: 2rem;   padding: 0 0.75rem; }
+.ui-btn[data-size="md"]   { height: 2.25rem; padding: 0 1rem; }
+.ui-btn[data-size="lg"]   { height: 2.5rem; padding: 0 2rem; }
+.ui-btn[data-size="icon"] { height: 2.25rem; width: 2.25rem; padding: 0; }
+
+/* Variants */
+.ui-btn[data-variant="default"] {
+  background: var(--ui-primary);
+  color: var(--ui-primary-fg);
+}
+.ui-btn[data-variant="default"]:hover:not(:disabled) {
+  background: var(--ui-primary-hover);
+}
+
+.ui-btn[data-variant="secondary"] {
+  background: var(--ui-secondary);
+  color: var(--ui-secondary-fg);
+}
+.ui-btn[data-variant="secondary"]:hover:not(:disabled) {
+  background: var(--ui-secondary-hover);
+}
+
+.ui-btn[data-variant="outline"] {
+  background: transparent;
+  border-color: var(--ui-border);
+  color: var(--ui-fg);
+}
+.ui-btn[data-variant="outline"]:hover:not(:disabled) {
+  background: var(--ui-accent);
+  color: var(--ui-accent-fg);
+}
+
+.ui-btn[data-variant="ghost"] {
+  background: transparent;
+  color: var(--ui-fg);
+}
+.ui-btn[data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--ui-accent);
+  color: var(--ui-accent-fg);
+}
+
+.ui-btn[data-variant="destructive"] {
+  background: var(--ui-destructive);
+  color: var(--ui-destructive-fg);
+}
+.ui-btn[data-variant="destructive"]:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.ui-btn[data-variant="link"] {
+  background: transparent;
+  color: var(--ui-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

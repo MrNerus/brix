@@ -1,0 +1,38 @@
+:host { display: block; }
+
+.ui-select {
+  width: 100%;
+  height: 2.25rem;
+  padding: 0.25rem 2rem 0.25rem 0.75rem;
+  font-family: var(--ui-font);
+  font-size: 0.875rem;
+  color: var(--ui-fg);
+  background-color: var(--ui-input-bg);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ui-muted) 50%),
+    linear-gradient(135deg, var(--ui-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1rem) 50%,
+    calc(100% - 0.7rem) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  transition: border-color var(--ui-transition), box-shadow var(--ui-transition);
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.ui-select:focus-visible {
+  border-color: var(--ui-fg);
+  box-shadow: var(--ui-ring);
+}
+
+.ui-select:disabled {
+  cursor: not-allowed;
+  opacity: var(--ui-disabled-opacity);
+}

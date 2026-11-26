@@ -1,0 +1,13 @@
+<button
+    type="button"
+    role="switch"
+    class="ui-toggle"
+    [class.is-checked]="_value() === true"
+    [attr.aria-checked]="_value() === true"
+    [disabled]="_disabled()"
+    [class.extra]="cls() !== ''"
+    [class]="'ui-toggle ' + cls()"
+    (click)="toggle()"
+>
+    <span class="ui-toggle__thumb"></span>
+</button>

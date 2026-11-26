@@ -1,1 +1,36 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ui-radius: 0.375rem;
+  --ui-radius-sm: 0.25rem;
+  --ui-transition: 150ms ease;
+
+  --ui-bg: #ffffff;
+  --ui-fg: #0f172a;
+  --ui-muted: #64748b;
+  --ui-border: #e2e8f0;
+  --ui-input-bg: transparent;
+  --ui-ring: 0 0 0 3px rgba(15, 23, 42, 0.15);
+
+  --ui-primary: #0f172a;
+  --ui-primary-fg: #ffffff;
+  --ui-primary-hover: #1e293b;
+  --ui-secondary: #f1f5f9;
+  --ui-secondary-fg: #0f172a;
+  --ui-secondary-hover: #e2e8f0;
+  --ui-destructive: #dc2626;
+  --ui-destructive-fg: #ffffff;
+  --ui-accent: #f1f5f9;
+  --ui-accent-fg: #0f172a;
+
+  --ui-disabled-opacity: 0.5;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

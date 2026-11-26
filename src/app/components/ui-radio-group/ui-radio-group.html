@@ -1,0 +1,16 @@
+<div class="ui-radio-group" role="radiogroup" [class]="cls()">
+    @for (opt of options(); track opt.value) {
+        <label class="ui-radio">
+            <button
+                type="button"
+                role="radio"
+                class="ui-radio__dot"
+                [class.is-checked]="_value() === opt.value"
+                [attr.aria-checked]="_value() === opt.value"
+                [disabled]="_disabled() || opt.disabled"
+                (click)="select(opt)"
+            ></button>
+            <span class="ui-radio__label">{{ opt.label }}</span>
+        </label>
+    }
+</div>
