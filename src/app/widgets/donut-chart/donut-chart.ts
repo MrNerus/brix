@@ -31,92 +31,151 @@ export class DonutChart {
   innerRadius = computed(() => this.outerRadius() - this.strokeWidth());
 
   arcs = computed<ComputedArc[]>(() => {
-    const validItems = this.items().filter((i) => i.value > 0);
+    const validItems = this.items().filter(item => item.value > 0);
     const sum = this.total();
+
     if (!sum || validItems.length === 0) return [];
 
     const totalSlices = validItems.length;
-    // Convert the visual gap (in pixels) to degrees based on the outer circumference
-    const gapDegrees = (this.gap() / (2 * Math.PI * this.outerRadius())) * 360;
-    
-    let currentAngle = -90; // Start at 12 o'clock
 
-    return validItems.map((item) => {
+    // Desired gap in degrees
+    const requestedGap = (this.gap() / (2 * Math.PI * this.outerRadius())) * 360;
+
+    // Find the smallest proportional segment
+    const minFraction = Math.min(...validItems.map(item => item.value / sum));
+
+    // Ensure even the smallest segment retains at least 0.5 degrees
+    const maxGap = (360 - (0.5 / minFraction)) / totalSlices;
+
+    // One common gap for every segment
+    const effectiveGap = totalSlices > 1
+      ? Math.min(requestedGap, Math.max(0, maxGap))
+      : 0;
+
+    // Reserve space for all gaps first
+    const availableAngle = 360 - (effectiveGap * totalSlices);
+
+    let currentAngle = -90;
+
+    return validItems.map(item => {
       const fraction = item.value / sum;
-      const sliceDegrees = fraction * 360;
-      
-      const startAngle = currentAngle;
-      const endAngle = currentAngle + sliceDegrees;
 
-      // Advance the angle for the next slice
-      currentAngle = endAngle;
+      // Each segment gets its proportional share of remaining space
+      const sliceDegrees = fraction * availableAngle;
 
-      // Calculate exact points for the SVG path
-      const pathData = this.createArcPath(startAngle, endAngle, gapDegrees, totalSlices);
+      const startAngle = currentAngle + effectiveGap / 2;
+      const endAngle = startAngle + sliceDegrees;
+
+      currentAngle = endAngle + effectiveGap / 2;
 
       return {
         id: item.id,
         label: item.label,
         value: item.value,
         color: item.color,
-        pathData,
+        pathData: this.createArcPath(startAngle, endAngle),
       };
     });
   });
 
   private createArcPath(
     startAngle: number,
-    endAngle: number,
-    gapDegrees: number,
-    totalSlices: number
+    endAngle: number
   ): string {
     const oR = this.outerRadius();
     const iR = this.innerRadius();
     const cx = this.center();
     const cy = this.center();
+    const thickness = oR - iR;
+    const sweepDeg = endAngle - startAngle;
 
-    const actualSliceSize = endAngle - startAngle;
+    if (sweepDeg <= 0 || thickness <= 0) {
+      return '';
+    }
 
-    // No gap for a single segment
-    const appliedGap = totalSlices > 1 ? gapDegrees : 0;
+    const sweepRad = (sweepDeg * Math.PI) / 180;
 
-    // Keep a minimum visible arc size
-    const minSliceAngle = 0.5;
+    // Desired corner radius (clamped so small/thin slices don't self-intersect)
+    const desiredRadius = Math.max(0, this.gap());
+    const maxByThickness = thickness * 0.45;
+    const maxByOuterArc = oR * sweepRad * 0.45;
+    const maxByInnerArc = Math.max(0, iR) * sweepRad * 0.45;
 
-    // Apply equal angular gaps wherever possible
-    const safeGap = Math.min(
-      appliedGap,
-      Math.max(0, actualSliceSize - minSliceAngle)
+    const r = Math.min(
+      desiredRadius,
+      maxByThickness,
+      maxByOuterArc,
+      maxByInnerArc
     );
 
-    const adjStartAngle = startAngle + safeGap / 2;
-    const adjEndAngle = endAngle - safeGap / 2;
+    // If the slice or ring is too tight to round cleanly, fall back to sharp corners
+    if (r < 0.25 || iR <= 0) {
+      const pOuterStart = this.polarToCartesian(cx, cy, oR, startAngle);
+      const pOuterEnd = this.polarToCartesian(cx, cy, oR, endAngle);
+      const pInnerEnd = this.polarToCartesian(cx, cy, iR, endAngle);
+      const pInnerStart = this.polarToCartesian(cx, cy, iR, startAngle);
+      const largeArcFlag = sweepDeg > 180 ? '1' : '0';
 
-    const pOuterStart = this.polarToCartesian(
-      cx, cy, oR, adjStartAngle
+      return [
+        `M ${pOuterStart.x} ${pOuterStart.y}`,
+        `A ${oR} ${oR} 0 ${largeArcFlag} 1 ${pOuterEnd.x} ${pOuterEnd.y}`,
+        `L ${pInnerEnd.x} ${pInnerEnd.y}`,
+        `A ${iR} ${iR} 0 ${largeArcFlag} 0 ${pInnerStart.x} ${pInnerStart.y}`,
+        'Z',
+      ].join(' ');
+    }
+
+    // Convert linear corner radius `r` into angular inset at outer and inner radii
+    const outerInsetDeg = Math.min(
+      sweepDeg * 0.45,
+      (Math.asin(Math.min(0.999, r / oR)) * 180) / Math.PI
+    );
+    const innerInsetDeg = Math.min(
+      sweepDeg * 0.45,
+      (Math.asin(Math.min(0.999, r / iR)) * 180) / Math.PI
     );
 
-    const pOuterEnd = this.polarToCartesian(
-      cx, cy, oR, adjEndAngle
-    );
+    const outerArcStartAngle = startAngle + outerInsetDeg;
+    const outerArcEndAngle = endAngle - outerInsetDeg;
+    const innerArcEndAngle = endAngle - innerInsetDeg;
+    const innerArcStartAngle = startAngle + innerInsetDeg;
 
-    const pInnerStart = this.polarToCartesian(
-      cx, cy, iR, adjEndAngle
-    );
+    // Key points along the rounded sector
+    const pOuterArcStart = this.polarToCartesian(cx, cy, oR, outerArcStartAngle);
+    const pOuterArcEnd = this.polarToCartesian(cx, cy, oR, outerArcEndAngle);
 
-    const pInnerEnd = this.polarToCartesian(
-      cx, cy, iR, adjStartAngle
-    );
+    const pOuterRightCornerEnd = this.polarToCartesian(cx, cy, oR - r, endAngle);
+    const pInnerRightCornerStart = this.polarToCartesian(cx, cy, iR + r, endAngle);
 
-    const largeArcFlag =
-      (adjEndAngle - adjStartAngle) > 180 ? '1' : '0';
+    const pInnerArcEnd = this.polarToCartesian(cx, cy, iR, innerArcEndAngle);
+    const pInnerArcStart = this.polarToCartesian(cx, cy, iR, innerArcStartAngle);
+
+    const pInnerLeftCornerEnd = this.polarToCartesian(cx, cy, iR + r, startAngle);
+    const pOuterLeftCornerStart = this.polarToCartesian(cx, cy, oR - r, startAngle);
+
+    const outerLargeArc = (outerArcEndAngle - outerArcStartAngle) > 180 ? '1' : '0';
+    const innerLargeArc = (innerArcEndAngle - innerArcStartAngle) > 180 ? '1' : '0';
 
     return [
-      `M ${pOuterStart.x} ${pOuterStart.y}`,
-      `A ${oR} ${oR} 0 ${largeArcFlag} 1 ${pOuterEnd.x} ${pOuterEnd.y}`,
-      `L ${pInnerStart.x} ${pInnerStart.y}`,
-      `A ${iR} ${iR} 0 ${largeArcFlag} 0 ${pInnerEnd.x} ${pInnerEnd.y}`,
-      'Z'
+      // 1. Start on outer edge after left corner rounding
+      `M ${pOuterArcStart.x} ${pOuterArcStart.y}`,
+      // 2. Outer arc
+      `A ${oR} ${oR} 0 ${outerLargeArc} 1 ${pOuterArcEnd.x} ${pOuterArcEnd.y}`,
+      // 3. Outer-right rounded corner
+      `A ${r} ${r} 0 0 1 ${pOuterRightCornerEnd.x} ${pOuterRightCornerEnd.y}`,
+      // 4. Right radial edge (inward)
+      `L ${pInnerRightCornerStart.x} ${pInnerRightCornerStart.y}`,
+      // 5. Inner-right rounded corner
+      `A ${r} ${r} 0 0 1 ${pInnerArcEnd.x} ${pInnerArcEnd.y}`,
+      // 6. Inner arc (counter-clockwise)
+      `A ${iR} ${iR} 0 ${innerLargeArc} 0 ${pInnerArcStart.x} ${pInnerArcStart.y}`,
+      // 7. Inner-left rounded corner
+      `A ${r} ${r} 0 0 1 ${pInnerLeftCornerEnd.x} ${pInnerLeftCornerEnd.y}`,
+      // 8. Left radial edge (outward)
+      `L ${pOuterLeftCornerStart.x} ${pOuterLeftCornerStart.y}`,
+      // 9. Outer-left rounded corner back to start
+      `A ${r} ${r} 0 0 1 ${pOuterArcStart.x} ${pOuterArcStart.y}`,
+      'Z',
     ].join(' ');
   }
 
