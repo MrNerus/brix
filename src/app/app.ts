@@ -43,7 +43,8 @@ export class AppComponent {
   // [gap]="0"
     centerLabel: new FormControl<string | null>('Total'),
     size: new FormControl<number>(148),
-    strokeWidth: new FormControl<number>(10),
+    thickness: new FormControl<number>(10),
+    cornerRadius: new FormControl<number>(2),
     gap: new FormControl<number>(1)
   })
 
