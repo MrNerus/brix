@@ -22,12 +22,18 @@
 
 .donut-segment {
     cursor: pointer;
-    transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    stroke-width: 0; 
+}
+
+.donut-segment:hover {
+    transform: scale(1.02);
+    transform-origin: center;
 }
 
 .donut-segment.dimmed,
 .legend-row.dimmed {
-    opacity: 0.4;
+    opacity: 0.35;
 }
 
 .donut-center {
@@ -64,13 +70,31 @@
     min-width: 220px;
 }
 
+
 .legend-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 32px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
     cursor: pointer;
     transition: opacity 0.2s ease;
+}
+
+.legend-row:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.legend-row.dimmed {
+  opacity: 0.35;
 }
 
 .legend-left {

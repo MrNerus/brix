@@ -5,3 +5,10 @@
     gap: 1rem;
     max-width: 24rem;
 }
+
+.kvr-form {
+    display: grid; 
+    grid-template-columns: auto 1fr 5rem;
+    gap: 1rem;
+    max-width: 30rem;
+}

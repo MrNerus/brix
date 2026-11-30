@@ -27,11 +27,11 @@ export class AppComponent {
   protected readonly title = signal('brix');
 
   appointmentStats = signal([
-    { id: 'Completed', label: 'Completed', value: 50, color: '#1b6b73' },
-    { id: 'Booked', label: 'Booked', value: 10, color: '#9ad3dc' },
-    { id: 'Rescheduled', label: 'Rescheduled', value: 10, color: '#ea9e1f' },
-    { id: 'None', label: 'None', value: 5, color: '#000000' },
-    { id: 'Confirmed', label: 'Confirmed', value: 23, color: '#00b8e6' },
+    { id: 'Completed', label: 'Completed', value: 100, color: '#1b6b73' },
+    { id: 'Booked', label: 'Booked', value: 20, color: '#9ad3dc' },
+    { id: 'Rescheduled', label: 'Rescheduled', value: 22, color: '#ea9e1f' },
+    { id: 'None', label: 'None', value: 10, color: '#000000' },
+    { id: 'Confirmed', label: 'Confirmed', value: 46, color: '#00b8e6' },
     { id: 'Cancelled', label: 'Cancelled', value: 1, color: '#ff4d3d' },
     { id: 'Min', label: 'Min', value: 1, color: '#ff3de5' },
   ]);

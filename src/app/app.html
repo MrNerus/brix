@@ -7,18 +7,34 @@
   (itemClick)="onStatusSelected($event)">
 </app-donut-chart>
 
-<form [formGroup]="donutChartForm" class="kv-form">
+<form [formGroup]="donutChartForm" class="kvr-form">
   <label for="centerLabel">Center Label</label>
   <app-input formControlName="centerLabel" placeholder="Center Label"></app-input>
+  <span></span>
   
   <label for="size">Size</label>
   <app-slider formControlName="size" [min]="0" [max]="200"></app-slider>
+  <app-input 
+    type="number"
+    [value]="donutChartForm.controls.size.value"
+    readonly
+  />
   
   <label for="strokeWidth">Stroke Width</label>
   <app-slider formControlName="strokeWidth" [min]="0" [max]="20"></app-slider>
+  <app-input 
+    type="number"
+    [value]="donutChartForm.controls.strokeWidth.value"
+    readonly
+  />
   
   <label for="gap">Gap</label>
   <app-slider formControlName="gap" [min]="0" [max]="25"></app-slider>
+  <app-input 
+    type="number"
+    [value]="donutChartForm.controls.gap.value"
+    readonly
+  />
 </form>
 
 

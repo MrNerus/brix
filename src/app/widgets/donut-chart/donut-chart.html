@@ -1,45 +1,20 @@
 <div class="donut-widget">
     <!-- Donut Ring -->
-    <div
-        class="donut-ring-wrapper"
-        [style.width.px]="size()"
-        [style.height.px]="size()"
-    >
-        <svg
-            [attr.viewBox]="viewBox()"
-            class="donut-svg"
-            role="img"
-            [attr.aria-label]="centerLabel() + ': ' + resolvedCenterValue()"
-        >
-            <!-- Optional faint track -->
-            <circle
-                class="donut-track"
-                [attr.cx]="center()"
-                [attr.cy]="center()"
-                [attr.r]="radius()"
-                [attr.stroke-width]="strokeWidth()"
-                fill="none"
-            />
-
-            @for (arc of arcs(); track arc.label + '-' + $index) {
-                <circle
+    <div class="donut-ring-wrapper" [style.width.px]="size()" [style.height.px]="size()">
+        <svg [attr.viewBox]="viewBox()" class="donut-svg" role="img" [attr.aria-label]="centerLabel() + ': ' + resolvedCenterValue()">
+            
+            @for (arc of arcs(); track arc.id ?? arc.label + '-' + $index) {
+                <path
                     class="donut-segment"
                     [class.dimmed]="activeLabel() && activeLabel() !== arc.label"
-                    [attr.cx]="center()"
-                    [attr.cy]="center()"
-                    [attr.r]="radius()"
-                    [attr.stroke]="arc.color"
-                    [attr.stroke-width]="strokeWidth()"
-                    [attr.stroke-dasharray]="arc.dasharray"
-                    [attr.stroke-dashoffset]="arc.dashoffset"
-                    stroke-linecap="round"
-                    fill="none"
-                    [attr.transform]="'rotate(' + arc.rotation + ' ' + center() + ' ' + center() + ')'"
+                    [attr.d]="arc.pathData"
+                    [attr.fill]="arc.color"
                     (mouseenter)="activeLabel.set(arc.label)"
                     (mouseleave)="activeLabel.set(null)"
                     (click)="selectItem(arc)"
                 />
             }
+            
         </svg>
 
         <div class="donut-center">
@@ -51,18 +26,23 @@
     <!-- Legend -->
     <ul class="donut-legend">
         @for (item of items(); track item.label + '-' + $index) {
-            <li
-                class="legend-row"
-                [class.dimmed]="activeLabel() && activeLabel() !== item.label"
-                (mouseenter)="activeLabel.set(item.label)"
-                (mouseleave)="activeLabel.set(null)"
-                (click)="selectItem(item)"
-            >
-            <span class="legend-left">
-                <span class="legend-dot" [style.background-color]="item.color"></span>
-                <span class="legend-label">{{ item.label }}</span>
-            </span>
-                <span class="legend-value">{{ item.value }}</span>
+            <li class="legend-row-wrapper">
+                <button
+                    type="button"
+                    class="legend-row"
+                    [class.dimmed]="activeLabel() && activeLabel() !== item.label"
+                    (mouseenter)="activeLabel.set(item.label)"
+                    (mouseleave)="activeLabel.set(null)"
+                    (focus)="activeLabel.set(item.label)"
+                    (blur)="activeLabel.set(null)"
+                    (click)="selectItem(item)"
+                >
+                    <span class="legend-left">
+                        <span class="legend-dot" [style.background-color]="item.color"></span>
+                        <span class="legend-label">{{ item.label }}</span>
+                    </span>
+                    <span class="legend-value">{{ item.value }}</span>
+                </button>
             </li>
         }
     </ul>

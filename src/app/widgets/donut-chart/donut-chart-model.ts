@@ -12,7 +12,5 @@ export interface ComputedArc {
   label: string;
   value: number;
   color: string;
-  dasharray: string;
-  dashoffset: number;
-  rotation: number;
+  pathData: string; // <-- Replaced dasharray/rotation with a raw SVG path
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CvaBase, provideCva } from '../../lib/base/control-value-accessor';
 
 
@@ -15,9 +15,18 @@ export class InputComponent extends CvaBase<string | number | null> {
   readonly type = input<'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url' | 'textarea'>('text');
   readonly placeholder = input('');
   readonly cls = input<string>('');
+  readonly readonly = input(false, { transform: booleanAttribute });
 
   onInput(e: Event) {
+    if (this.isDisabled() || this.readonly()) return;
     const raw = (e.target as HTMLInputElement).value;
-    this.emit(this.type() === 'number' ? (raw === '' ? null : Number(raw)) : raw);
+    if (this.type() === 'number') {
+      if (raw === '') { this.emit(null); return; }
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return;
+      this.emit(n);
+    } else {
+      this.emit(raw);
+    }
   }
 }
