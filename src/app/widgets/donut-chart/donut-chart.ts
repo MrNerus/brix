@@ -13,8 +13,9 @@ export class DonutChart {
   centerLabel = input<string>('Total');
   centerValue = input<number | string | undefined>(undefined);
   size = input<number>(148);
-  strokeWidth = input<number>(12); 
+  thickness = input<number>(12); 
   gap = input<number>(3); // Treat this as "Gap / Corner Radius" in pixels
+  cornerRadius = input<number>(2)
   
   itemClick = output<DonutSegmentInput>();
   activeLabel = signal<string | null>(null);
@@ -28,7 +29,7 @@ export class DonutChart {
   // The outer edge of the donut ring
   outerRadius = computed(() => (this.vbSize / 2) - 2);
   // The inner edge of the donut ring
-  innerRadius = computed(() => this.outerRadius() - this.strokeWidth());
+  innerRadius = computed(() => this.outerRadius() - this.thickness());
 
   arcs = computed<ComputedArc[]>(() => {
     const validItems = this.items().filter(item => item.value > 0);
@@ -73,14 +74,15 @@ export class DonutChart {
         label: item.label,
         value: item.value,
         color: item.color,
-        pathData: this.createArcPath(startAngle, endAngle),
+        pathData: this.createArcPath(startAngle, endAngle, this.cornerRadius()),
       };
     });
   });
 
   private createArcPath(
     startAngle: number,
-    endAngle: number
+    endAngle: number,
+    requestedRadius: number
   ): string {
     const oR = this.outerRadius();
     const iR = this.innerRadius();
@@ -94,22 +96,22 @@ export class DonutChart {
     }
 
     const sweepRad = (sweepDeg * Math.PI) / 180;
+    const isFullCircle = sweepDeg >= 359;
 
-    // Desired corner radius (clamped so small/thin slices don't self-intersect)
-    const desiredRadius = Math.max(0, this.gap());
     const maxByThickness = thickness * 0.45;
     const maxByOuterArc = oR * sweepRad * 0.45;
     const maxByInnerArc = Math.max(0, iR) * sweepRad * 0.45;
 
-    const r = Math.min(
-      desiredRadius,
-      maxByThickness,
-      maxByOuterArc,
-      maxByInnerArc
-    );
+    const r = isFullCircle
+      ? 0
+      : Math.min(
+          Math.max(0, requestedRadius),
+          maxByThickness,
+          maxByOuterArc,
+          maxByInnerArc
+        );
 
-    // If the slice or ring is too tight to round cleanly, fall back to sharp corners
-    if (r < 0.25 || iR <= 0) {
+    if (r < 0.25 || iR <= 0 || isFullCircle) {
       const pOuterStart = this.polarToCartesian(cx, cy, oR, startAngle);
       const pOuterEnd = this.polarToCartesian(cx, cy, oR, endAngle);
       const pInnerEnd = this.polarToCartesian(cx, cy, iR, endAngle);
@@ -125,7 +127,6 @@ export class DonutChart {
       ].join(' ');
     }
 
-    // Convert linear corner radius `r` into angular inset at outer and inner radii
     const outerInsetDeg = Math.min(
       sweepDeg * 0.45,
       (Math.asin(Math.min(0.999, r / oR)) * 180) / Math.PI
@@ -140,7 +141,6 @@ export class DonutChart {
     const innerArcEndAngle = endAngle - innerInsetDeg;
     const innerArcStartAngle = startAngle + innerInsetDeg;
 
-    // Key points along the rounded sector
     const pOuterArcStart = this.polarToCartesian(cx, cy, oR, outerArcStartAngle);
     const pOuterArcEnd = this.polarToCartesian(cx, cy, oR, outerArcEndAngle);
 
@@ -157,23 +157,14 @@ export class DonutChart {
     const innerLargeArc = (innerArcEndAngle - innerArcStartAngle) > 180 ? '1' : '0';
 
     return [
-      // 1. Start on outer edge after left corner rounding
       `M ${pOuterArcStart.x} ${pOuterArcStart.y}`,
-      // 2. Outer arc
       `A ${oR} ${oR} 0 ${outerLargeArc} 1 ${pOuterArcEnd.x} ${pOuterArcEnd.y}`,
-      // 3. Outer-right rounded corner
       `A ${r} ${r} 0 0 1 ${pOuterRightCornerEnd.x} ${pOuterRightCornerEnd.y}`,
-      // 4. Right radial edge (inward)
       `L ${pInnerRightCornerStart.x} ${pInnerRightCornerStart.y}`,
-      // 5. Inner-right rounded corner
       `A ${r} ${r} 0 0 1 ${pInnerArcEnd.x} ${pInnerArcEnd.y}`,
-      // 6. Inner arc (counter-clockwise)
       `A ${iR} ${iR} 0 ${innerLargeArc} 0 ${pInnerArcStart.x} ${pInnerArcStart.y}`,
-      // 7. Inner-left rounded corner
       `A ${r} ${r} 0 0 1 ${pInnerLeftCornerEnd.x} ${pInnerLeftCornerEnd.y}`,
-      // 8. Left radial edge (outward)
       `L ${pOuterLeftCornerStart.x} ${pOuterLeftCornerStart.y}`,
-      // 9. Outer-left rounded corner back to start
       `A ${r} ${r} 0 0 1 ${pOuterArcStart.x} ${pOuterArcStart.y}`,
       'Z',
     ].join(' ');

@@ -1,9 +1,10 @@
 <app-donut-chart
   [items]="appointmentStats()"
-  [centerLabel]="donutChartForm.get('centerLabel')?.value ?? ''"
-  [size]="donutChartForm.get('size')?.value ?? 100"
-  [strokeWidth]="donutChartForm.get('strokeWidth')?.value ?? 10"
-  [gap]="donutChartForm.get('gap')?.value ?? 1"
+  [centerLabel]="donutChartForm.controls.centerLabel.value ?? ''"
+  [size]="donutChartForm.controls.size.value ?? 100"
+  [thickness]="donutChartForm.controls.thickness.value ?? 10"
+  [cornerRadius]="donutChartForm.controls.cornerRadius.value ?? 10"
+  [gap]="donutChartForm.controls.gap.value ?? 1"
   (itemClick)="onStatusSelected($event)">
 </app-donut-chart>
 
@@ -20,11 +21,19 @@
     readonly
   />
   
-  <label for="strokeWidth">Stroke Width</label>
-  <app-slider formControlName="strokeWidth" [min]="0" [max]="20"></app-slider>
+  <label for="thickness">Thickness</label>
+  <app-slider formControlName="thickness" [min]="0" [max]="20"></app-slider>
   <app-input 
     type="number"
-    [value]="donutChartForm.controls.strokeWidth.value"
+    [value]="donutChartForm.controls.thickness.value"
+    readonly
+  />
+  
+  <label for="cornerRadius">Corner Radius</label>
+  <app-slider formControlName="cornerRadius" [min]="0" [max]="20"></app-slider>
+  <app-input 
+    type="number"
+    [value]="donutChartForm.controls.cornerRadius.value"
     readonly
   />
   

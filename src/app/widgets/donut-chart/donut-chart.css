@@ -48,14 +48,14 @@
 }
 
 .donut-total {
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 600;
     color: #1e293b;
     line-height: 1.2;
 }
 
 .donut-sublabel {
-    font-size: 13px;
+    font-size: 0.6rem;
     color: #64748b;
     margin-top: 2px;
 }
@@ -66,8 +66,8 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    min-width: 220px;
+    gap: 0.5rem;
+    min-width: 20ch;
 }
 
 
@@ -75,7 +75,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 32px;
+    gap: 4ch;
     width: 100%;
     padding: 0;
     border: 0;
@@ -100,7 +100,7 @@
 .legend-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 1ch;
 }
 
 .legend-dot {
@@ -111,12 +111,12 @@
 }
 
 .legend-label {
-    font-size: 15px;
+    font-size: 0.8rem;
     color: #64748b;
 }
 
 .legend-value {
-    font-size: 15px;
+    font-size: 0.8rem;
     font-weight: 500;
     color: #1e293b;
     font-variant-numeric: tabular-nums;
