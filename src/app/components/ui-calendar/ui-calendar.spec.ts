@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { CalanderComponent } from './ui-calander';
+import { CalendarComponent } from './ui-calendar';
 import {
   BS_MAX_YEAR,
   BS_MIN_YEAR,
@@ -13,27 +13,27 @@ import {
   getBsDayOfWeek,
   getDaysInBsMonth,
   gregorianDateToBs,
-} from './ui-calander-data';
+} from './ui-calendar-data';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, CalanderComponent],
-  template: `<app-ui-calander [formControl]="control" [defaultMonth]="{ year: 2083, month: 8 }" />`,
+  imports: [ReactiveFormsModule, CalendarComponent],
+  template: `<app-ui-calendar [formControl]="control" [defaultMonth]="{ year: 2083, month: 8 }" />`,
 })
 class TestHostFormComponent {
   control = new FormControl<BsDate | null>(null);
 }
 
-describe('UiCalander & BS custom date data', () => {
-  let component: CalanderComponent;
-  let fixture: ComponentFixture<CalanderComponent>;
+describe('UiCalendar & BS custom date data', () => {
+  let component: CalendarComponent;
+  let fixture: ComponentFixture<CalendarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalanderComponent],
+      imports: [CalendarComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CalanderComponent);
+    fixture = TestBed.createComponent(CalendarComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

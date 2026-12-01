@@ -1,82 +1,142 @@
 <main>
-  <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center;">
-    <app-donut-chart
-      [items]="appointmentStats()"
-      [centerLabel]="donutChartForm.controls.centerLabel.value ?? ''"
-      [size]="donutChartForm.controls.size.value ?? 100"
-      [thickness]="donutChartForm.controls.thickness.value ?? 10"
-      [cornerRadius]="donutChartForm.controls.cornerRadius.value ?? 10"
-      [gap]="donutChartForm.controls.gap.value ?? 1"
-      (itemClick)="onStatusSelected($event)">
-    </app-donut-chart>
-    
-    <form [formGroup]="donutChartForm" class="kvr-form">
-      <label for="centerLabel">Center Label</label>
-      <app-input formControlName="centerLabel" placeholder="Center Label"></app-input>
-      <span></span>
+  <section>
+    <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Donut Chart</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center;">
+      <app-donut-chart
+        [items]="appointmentStats()"
+        [centerLabel]="donutChartForm.controls.centerLabel.value ?? ''"
+        [size]="donutChartForm.controls.size.value ?? 100"
+        [thickness]="donutChartForm.controls.thickness.value ?? 10"
+        [cornerRadius]="donutChartForm.controls.cornerRadius.value ?? 10"
+        [gap]="donutChartForm.controls.gap.value ?? 1"
+        (itemClick)="onStatusSelected($event)">
+      </app-donut-chart>
       
-      <label for="size">Size</label>
-      <app-slider formControlName="size" [min]="0" [max]="200"></app-slider>
-      <app-input 
-        type="number"
-        [value]="donutChartForm.controls.size.value"
-        readonly
-      />
-      
-      <label for="thickness">Thickness</label>
-      <app-slider formControlName="thickness" [min]="0" [max]="20"></app-slider>
-      <app-input 
-        type="number"
-        [value]="donutChartForm.controls.thickness.value"
-        readonly
-      />
-      
-      <label for="cornerRadius">Corner Radius</label>
-      <app-slider formControlName="cornerRadius" [min]="0" [max]="20"></app-slider>
-      <app-input 
-        type="number"
-        [value]="donutChartForm.controls.cornerRadius.value"
-        readonly
-      />
-      
-      <label for="gap">Gap</label>
-      <app-slider formControlName="gap" [min]="0" [max]="25"></app-slider>
-      <app-input 
-        type="number"
-        [value]="donutChartForm.controls.gap.value"
-        readonly
-      />
-    </form>
+      <form [formGroup]="donutChartForm" class="kvr-form">
+        <label for="centerLabel">Center Label</label>
+        <app-input formControlName="centerLabel" placeholder="Center Label"></app-input>
+        <span></span>
+        
+        <label for="size">Size</label>
+        <app-slider formControlName="size" [min]="0" [max]="200"></app-slider>
+        <app-input 
+          type="number"
+          [value]="donutChartForm.controls.size.value"
+          readonly
+        />
+        
+        <label for="thickness">Thickness</label>
+        <app-slider formControlName="thickness" [min]="0" [max]="20"></app-slider>
+        <app-input 
+          type="number"
+          [value]="donutChartForm.controls.thickness.value"
+          readonly
+        />
+        
+        <label for="cornerRadius">Corner Radius</label>
+        <app-slider formControlName="cornerRadius" [min]="0" [max]="20"></app-slider>
+        <app-input 
+          type="number"
+          [value]="donutChartForm.controls.cornerRadius.value"
+          readonly
+        />
+        
+        <label for="gap">Gap</label>
+        <app-slider formControlName="gap" [min]="0" [max]="25"></app-slider>
+        <app-input 
+          type="number"
+          [value]="donutChartForm.controls.gap.value"
+          readonly
+        />
+      </form>
+    </div>
   </section>
   
-  <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center;">
-    <form [formGroup]="form" (ngSubmit)="submit()" class="form">
-      <app-input formControlName="name" placeholder="Your name"></app-input>
-
-      <app-select formControlName="role" [options]="roles" placeholder="Pick a role"></app-select>
-
-      <app-toggle formControlName="active"></app-toggle>
-
-      <app-radio-group formControlName="plan" [options]="plans"></app-radio-group>
-
-      <app-date-picker formControlName="birthday"></app-date-picker>
-
-      <app-slider formControlName="volume" [min]="0" [max]="100"></app-slider>
-
-      <app-button type="submit" variant="default">Save</app-button>
-    </form>
+  <section>
+    <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Form Elements</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center;">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+        <app-input formControlName="name" placeholder="Your name"></app-input>
+  
+        <app-select formControlName="role" [options]="roles" placeholder="Pick a role"></app-select>
+  
+        <app-toggle formControlName="active"></app-toggle>
+  
+        <app-radio-group formControlName="plan" [options]="plans"></app-radio-group>
+  
+        <!-- <app-date-picker formControlName="birthday"></app-date-picker> -->
+  
+        <app-slider formControlName="volume" [min]="0" [max]="100"></app-slider>
+  
+        <app-button type="submit" variant="default">Save</app-button>
+      </form>
+    </div>
   </section>
 
-  <section style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: center;">
-    <app-ui-calander>
-    </app-ui-calander>
-    
-    <app-ui-calander [mode]="'multiple'" >
-    </app-ui-calander>
-    
-    <app-ui-calander [mode]="'range'">
-    </app-ui-calander>
+  <section>
+    <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Calendars</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: center;">
+      <app-calendar>
+      </app-calendar>
+      
+      <app-calendar [mode]="'multiple'" >
+      </app-calendar>
+      
+      <app-calendar [mode]="'range'">
+      </app-calendar>
+    </div>
   </section>
+  
+  <section>
+    <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Popovers</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: center;">
+      <app-popover>
+        <app-button type="submit" variant="secondary" popoverTrigger>More Options</app-button>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 2px">
+          <li class="popover-more-option">Additional Option 1</li>
+          <li class="popover-more-option">Additional Option 2</li>
+          <li class="popover-more-option">Additional Option 3</li>
+        </div>
+      </app-popover>
+      
+      <app-popover>
+        <app-button type="submit" variant="outline" popoverTrigger>Other Details</app-button>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 1rem">
+          <form class="kv-form">
+            <label for="subject">Subject</label>
+            <app-input placeholder="Enter subject"></app-input>
+            
+            <label for="status">Status</label>
+            <app-select [options]="[{label: 'Completed', value: 'completed'}, {label: 'Pending', value: 'pending'}, {label: 'Cancelled', value: 'cancelled'}]" placeholder="Pick a status"></app-select>
+            
+            <label for="priority">Priority</label>
+            <app-select [options]="[{label: 'Immediate', value: 'immediate'}, {label: 'Normal', value: 'normal'}, {label: 'Low', value: 'low'}]" placeholder="Pick a priority"></app-select>
+  
+            <app-button type="button" variant="default">Apply</app-button>
+          </form>
+        </div>
+      </app-popover>
+      
+      <app-popover [popoverClass]="'popover-disclaimer'">
+        <app-button type="submit" variant="destructive" popoverTrigger>See Disclaimer</app-button>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 1rem; max-width: 40ch;">
+          <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Disclaimer</h1>
+          <p style="color: var(--ui-muted);">Any thing you say, do, think or any thing you can even comprehend <b>will be used against you!</b></p>
+        </div>
+      </app-popover>
+    </div>
+  </section>
+  
+  <!-- <section>
+    <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Inputs</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: center;">
+
+      <app-date-picker
+        calendarSystem="BS"
+        format="dd-mm-yyyy"
+      />
+    </div>
+  </section> -->
   
   
   <router-outlet />

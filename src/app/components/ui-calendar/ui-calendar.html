@@ -1,0 +1,255 @@
+<div
+  class="ui-calendar"
+  [class]="cls()"
+  [attr.data-disabled]="isDisabled() ? 'true' : null"
+  [attr.data-system]="calendarSystem()"
+  [attr.data-granularity]="granularity()"
+  (mouseleave)="onGridMouseLeave()"
+>
+  <span class="cal-live" aria-live="polite" aria-atomic="true">
+    {{ liveAnnouncement() }}
+  </span>
+
+  @if (showCalendarSwitcher()) {
+    <div class="cal-toolbar">
+      <div class="cal-sys-switch" role="group" aria-label="Calendar system">
+        @for (sys of calendarSystemOptions(); track sys.id) {
+          <button
+            type="button"
+            class="cal-sys-btn"
+            [class.is-active]="calendarSystem() === sys.id"
+            [attr.aria-pressed]="calendarSystem() === sys.id"
+            [attr.aria-label]="sys.name"
+            [disabled]="isDisabled()"
+            (click)="switchCalendarSystem(sys.id)"
+          >
+            {{ sys.label }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="cal-months">
+    @if (granularity() !== 'month') {
+      <button
+        type="button"
+        class="cal-nav cal-nav-prev"
+        [attr.aria-label]="
+          granularity() === 'year'
+            ? 'Previous years'
+            : granularity() === 'month-year'
+              ? 'Previous year'
+              : 'Previous month'
+        "
+        [disabled]="isDisabled() || !canPrevMonth()"
+        (click)="prevMonth()"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="cal-nav cal-nav-next"
+        [attr.aria-label]="
+          granularity() === 'year'
+            ? 'Next years'
+            : granularity() === 'month-year'
+              ? 'Next year'
+              : 'Next month'
+        "
+        [disabled]="isDisabled() || !canNextMonth()"
+        (click)="nextMonth()"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    }
+
+    @if (granularity() === 'day' || granularity() === 'month-day') {
+      @for (m of months(); track m.key; let mIdx = $index) {
+        <section class="cal-month">
+          <header class="cal-cap">
+            @if (captionLayout() === 'dropdown') {
+              <div class="cal-dd" [attr.id]="m.captionId">
+                <div class="cal-sel-wrap">
+                  <select
+                    class="cal-sel"
+                    aria-label="Month"
+                    [disabled]="isDisabled()"
+                    (change)="onMonthSelect(mIdx, $event)"
+                  >
+                    @for (opt of monthOptions(); track opt.value) {
+                      <option [value]="opt.value" [selected]="opt.value === m.month">
+                        {{ opt.label }}
+                      </option>
+                    }
+                  </select>
+                  <svg class="cal-chev" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </div>
+
+                @if (granularity() === 'day') {
+                  <div class="cal-sel-wrap">
+                    <select
+                      class="cal-sel"
+                      aria-label="Year"
+                      [disabled]="isDisabled()"
+                      (change)="onYearSelect(mIdx, $event)"
+                    >
+                      @for (y of yearOptions(); track y) {
+                        <option [value]="y" [selected]="y === m.year">{{ y }}</option>
+                      }
+                    </select>
+                    <svg class="cal-chev" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                }
+              </div>
+            } @else {
+              <span class="cal-cap-lbl" [attr.id]="m.captionId">
+                {{ m.label }}
+              </span>
+            }
+          </header>
+
+          <div class="cal-grid" role="grid" [attr.aria-labelledby]="m.captionId">
+            <div class="cal-wk-row" role="row">
+              @for (wd of effectiveWeekdays().short; track wd; let wdIdx = $index) {
+                <div
+                  class="cal-wk"
+                  role="columnheader"
+                  [attr.aria-label]="effectiveWeekdays().full[wdIdx] || wd"
+                >
+                  {{ wd }}
+                </div>
+              }
+            </div>
+
+            @for (week of m.weeks; track week.key) {
+              <div class="cal-row" role="row">
+                @for (cell of week.cells; track cell.key) {
+                  <div
+                    class="cal-cell"
+                    role="gridcell"
+                    [class.is-selected]="cell.isSelected"
+                    [class.is-range-start]="cell.isRangeStart"
+                    [class.is-range-end]="cell.isRangeEnd"
+                    [class.is-range-middle]="cell.isRangeMiddle"
+                    [class.is-range-preview]="cell.isRangePreview"
+                    [attr.aria-selected]="cell.isHidden ? null : cell.isSelected"
+                  >
+                    @if (!cell.isHidden && cell.date) {
+                      <button
+                        type="button"
+                        class="cal-day"
+                        [class.is-outside]="cell.isOutside"
+                        [class.is-today]="cell.isToday"
+                        [class.is-selected]="cell.isSelected"
+                        [class.is-range-start]="cell.isRangeStart"
+                        [class.is-range-end]="cell.isRangeEnd"
+                        [class.is-range-middle]="cell.isRangeMiddle"
+                        [class.is-range-preview]="cell.isRangePreview"
+                        [disabled]="cell.isDisabled"
+                        [attr.tabindex]="cell.isFocusable ? 0 : -1"
+                        [attr.aria-label]="cell.ariaLabel"
+                        [attr.aria-current]="cell.isToday ? 'date' : null"
+                        [attr.data-date]="cell.dateKey"
+                        [attr.data-outside]="cell.isOutside ? 'true' : 'false'"
+                        (click)="onDayClick(cell)"
+                        (keydown)="onGridKeydown($event)"
+                        (mouseenter)="onDayMouseEnter(cell)"
+                        (focus)="onDayFocus(cell)"
+                      >
+                        {{ cell.day }}
+                      </button>
+                    } @else {
+                      <span class="cal-spacer" aria-hidden="true"></span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      @for (pv of periodViews(); track pv.key; let pvIdx = $index) {
+        <section class="cal-month">
+          <header class="cal-cap">
+            @if (granularity() === 'month-year' && captionLayout() === 'dropdown') {
+              <div class="cal-dd" [attr.id]="pv.captionId">
+                <div class="cal-sel-wrap">
+                  <select
+                    class="cal-sel"
+                    aria-label="Year"
+                    [disabled]="isDisabled()"
+                    (change)="onYearSelect(pvIdx, $event)"
+                  >
+                    @for (y of yearOptions(); track y) {
+                      <option [value]="y" [selected]="y === pv.year">{{ y }}</option>
+                    }
+                  </select>
+                  <svg class="cal-chev" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </div>
+              </div>
+            } @else {
+              <span class="cal-cap-lbl" [attr.id]="pv.captionId">
+                {{ pv.label }}
+              </span>
+            }
+          </header>
+
+          <div class="cal-period-grid" role="grid" [attr.aria-labelledby]="pv.captionId">
+            @for (row of pv.rows; track $index) {
+              <div class="cal-period-row" role="row">
+                @for (cell of row; track cell.key) {
+                  <div
+                    class="cal-period-cell"
+                    role="gridcell"
+                    [class.is-selected]="cell.isSelected"
+                    [class.is-range-start]="cell.isRangeStart"
+                    [class.is-range-end]="cell.isRangeEnd"
+                    [class.is-range-middle]="cell.isRangeMiddle"
+                    [class.is-range-preview]="cell.isRangePreview"
+                    [attr.aria-selected]="cell.isSelected"
+                  >
+                    <button
+                      type="button"
+                      class="cal-period"
+                      [class.is-today]="cell.isCurrent"
+                      [class.is-selected]="cell.isSelected"
+                      [class.is-range-start]="cell.isRangeStart"
+                      [class.is-range-end]="cell.isRangeEnd"
+                      [class.is-range-middle]="cell.isRangeMiddle"
+                      [class.is-range-preview]="cell.isRangePreview"
+                      [disabled]="cell.isDisabled"
+                      [attr.tabindex]="cell.isFocusable ? 0 : -1"
+                      [attr.aria-label]="cell.ariaLabel"
+                      [attr.aria-current]="cell.isCurrent ? 'date' : null"
+                      [attr.data-date]="cell.periodKey"
+                      [attr.data-universal]="cell.universalDay"
+                      (click)="onPeriodClick(cell)"
+                      (keydown)="onGridKeydown($event)"
+                      (mouseenter)="onPeriodMouseEnter(cell)"
+                      (focus)="onPeriodFocus(cell)"
+                    >
+                      {{ cell.label }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+</div>

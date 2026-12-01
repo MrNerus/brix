@@ -1,0 +1,16 @@
+<!-- Trigger Wrapper -->
+<button #triggerEl class="popover-trigger btn-reset" (click)="toggle()">
+    <ng-content select="[popoverTrigger]"></ng-content>
+</button>
+
+<!-- Native HTML Popover (Top Layer) -->
+<div
+    #popoverEl
+    popover="auto"
+    class="popover-content popover-anim-default"
+    [class]="popoverClass()"
+    [class.is-mobile]="isMobile()"
+    (beforetoggle)="onBeforeToggle($event)"
+>
+    <ng-content></ng-content>
+</div>

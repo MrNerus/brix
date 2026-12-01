@@ -1,0 +1,104 @@
+.popover-trigger {
+    display: inline-flex;
+    cursor: pointer;
+    
+}
+
+.btn-reset {
+  appearance: none;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  outline: none;
+}
+
+/* Base layout & smooth open/close transition */
+.popover-content {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
+    background: var(--ui-bg);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    inset: unset;
+    overflow: visible;
+
+    /* Required for smooth close animation with display: none & Top Layer */
+    opacity: 0;
+    transition:
+    opacity 180ms ease-out,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    overlay 180ms ease-out allow-discrete,
+    display 180ms ease-out allow-discrete;
+}
+
+.popover-content::backdrop {
+    background: transparent;
+    transition:
+    background-color 180ms ease-out,
+    backdrop-filter 180ms ease-out,
+    overlay 180ms ease-out allow-discrete,
+    display 180ms ease-out allow-discrete;
+}
+
+/* Default open state */
+.popover-content:popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.popover-content:popover-open::backdrop {
+    background: transparent;
+}
+
+/* Default starting/closing transform (subtle pop-down) */
+.popover-anim-default {
+    transform: translateY(-6px) scale(0.98);
+}
+
+@starting-style {
+    .popover-content:popover-open {
+        opacity: 0;
+    }
+    .popover-anim-default:popover-open {
+        transform: translateY(-6px) scale(0.98);
+    }
+    .popover-content.is-mobile:popover-open {
+        transform: translate(-50%, calc(-50% + 14px)) scale(0.97);
+    }
+    .popover-content.is-mobile:popover-open::backdrop {
+        background: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+    }
+}
+
+/* Mobile: Centered modal with smooth entrance/exit */
+.popover-content.is-mobile {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, calc(-50% + 14px)) scale(0.97);
+    max-width: 92vw;
+    max-height: 90vh;
+}
+
+.popover-content.is-mobile:popover-open {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.popover-content.is-mobile::backdrop {
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+}
+
+.popover-content.is-mobile:popover-open::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+}

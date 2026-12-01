@@ -5,21 +5,23 @@ import { SelectComponent } from './components/ui-select/ui-select';
 import { ToggleComponent } from './components/ui-toggle/ui-toggle';
 import { RadioGroupComponent } from './components/ui-radio-group/ui-radio-group';
 import { ButtonComponent } from './components/ui-button/ui-button';
-import { DatePickerComponent } from './components/ui-date-picker/ui-date-picker';
+// import { DatePickerComponent } from './components/ui-date-picker/ui-date-picker';
 import { SliderComponent } from './components/ui-slider/ui-slider';
 import { RouterOutlet } from '@angular/router';
 import { DonutChart } from "./widgets/donut-chart/donut-chart";
 import { DonutSegmentInput } from './widgets/donut-chart/donut-chart-model';
-import { CalanderComponent } from './components/ui-calander/ui-calander';
+import { CalendarComponent } from './components/ui-calendar/ui-calendar';
+import { PopoverComponent } from './components/ui-popover/ui-popover';
 
 @Component({
   selector: 'app-root',
   imports: [
     ReactiveFormsModule,
     InputComponent, SelectComponent, ToggleComponent,
-    RadioGroupComponent, ButtonComponent, DatePickerComponent, SliderComponent,
+    RadioGroupComponent, ButtonComponent, SliderComponent,
     RouterOutlet, DonutChart,
-    CalanderComponent
+    CalendarComponent,
+    PopoverComponent
 ],
   templateUrl: './app.html',
   styleUrl: './app.css',
