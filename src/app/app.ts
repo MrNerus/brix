@@ -10,6 +10,7 @@ import { SliderComponent } from './components/ui-slider/ui-slider';
 import { RouterOutlet } from '@angular/router';
 import { DonutChart } from "./widgets/donut-chart/donut-chart";
 import { DonutSegmentInput } from './widgets/donut-chart/donut-chart-model';
+import { CalanderComponent } from './components/ui-calander/ui-calander';
 
 @Component({
   selector: 'app-root',
@@ -17,8 +18,9 @@ import { DonutSegmentInput } from './widgets/donut-chart/donut-chart-model';
     ReactiveFormsModule,
     InputComponent, SelectComponent, ToggleComponent,
     RadioGroupComponent, ButtonComponent, DatePickerComponent, SliderComponent,
-    RouterOutlet, DonutChart
-  ],
+    RouterOutlet, DonutChart,
+    CalanderComponent
+],
   templateUrl: './app.html',
   styleUrl: './app.css',
   standalone: true,
@@ -29,11 +31,11 @@ export class AppComponent {
   appointmentStats = signal([
     { id: 'Completed', label: 'Completed', value: 100, color: '#1b6b73' },
     { id: 'Booked', label: 'Booked', value: 20, color: '#9ad3dc' },
-    { id: 'Rescheduled', label: 'Rescheduled', value: 22, color: '#ea9e1f' },
-    { id: 'None', label: 'None', value: 10, color: '#000000' },
-    { id: 'Confirmed', label: 'Confirmed', value: 46, color: '#00b8e6' },
-    { id: 'Cancelled', label: 'Cancelled', value: 1, color: '#ff4d3d' },
-    { id: 'Min', label: 'Min', value: 1, color: '#ff3de5' },
+    // { id: 'Rescheduled', label: 'Rescheduled', value: 22, color: '#ea9e1f' },
+    // { id: 'None', label: 'None', value: 10, color: '#000000' },
+    // { id: 'Confirmed', label: 'Confirmed', value: 46, color: '#00b8e6' },
+    // { id: 'Cancelled', label: 'Cancelled', value: 1, color: '#ff4d3d' },
+    // { id: 'Min', label: 'Min', value: 1, color: '#ff3de5' },
   ]);
 
   donutChartForm = new FormGroup({
