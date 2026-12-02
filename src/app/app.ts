@@ -5,13 +5,14 @@ import { SelectComponent } from './components/ui-select/ui-select';
 import { ToggleComponent } from './components/ui-toggle/ui-toggle';
 import { RadioGroupComponent } from './components/ui-radio-group/ui-radio-group';
 import { ButtonComponent } from './components/ui-button/ui-button';
-// import { DatePickerComponent } from './components/ui-date-picker/ui-date-picker';
+import { DatePickerComponent } from './components/ui-date-picker/ui-date-picker';
 import { SliderComponent } from './components/ui-slider/ui-slider';
 import { RouterOutlet } from '@angular/router';
 import { DonutChart } from "./widgets/donut-chart/donut-chart";
 import { DonutSegmentInput } from './widgets/donut-chart/donut-chart-model';
 import { CalendarComponent } from './components/ui-calendar/ui-calendar';
 import { PopoverComponent } from './components/ui-popover/ui-popover';
+import { ThemeCustomizerComponent } from './components/theme-customizer/theme-customizer';
 
 @Component({
   selector: 'app-root',
@@ -20,8 +21,8 @@ import { PopoverComponent } from './components/ui-popover/ui-popover';
     InputComponent, SelectComponent, ToggleComponent,
     RadioGroupComponent, ButtonComponent, SliderComponent,
     RouterOutlet, DonutChart,
-    CalendarComponent,
-    PopoverComponent
+    CalendarComponent, DatePickerComponent,
+    PopoverComponent, ThemeCustomizerComponent,
 ],
   templateUrl: './app.html',
   styleUrl: './app.css',

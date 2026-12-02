@@ -1,0 +1,196 @@
+.launcher-btn {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      background-color: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      border-radius: var(--ui-radius);
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--ui-border);
+      font-family: var(--ui-font);
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: background-color var(--ui-transition);
+    }
+
+    .launcher-btn:hover {
+      background-color: var(--ui-primary-hover);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 340px;
+      height: 100vh;
+      z-index: 9999;
+      background-color: var(--ui-bg);
+      color: var(--ui-fg);
+      border-left: 1px solid var(--ui-border);
+      font-family: var(--ui-font);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .drawer-header {
+      padding: 1rem;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-btn {
+      background: var(--ui-secondary);
+      color: var(--ui-secondary-fg);
+      border: none;
+      border-radius: var(--ui-radius-sm);
+      padding: 0.25rem 0.6rem;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ui-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: var(--ui-secondary);
+      color: var(--ui-secondary-fg);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius-sm);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: var(--ui-secondary-hover);
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .muted-text {
+      color: var(--ui-muted);
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 0.4rem;
+      border-radius: var(--ui-radius-sm);
+      border: 1px solid var(--ui-border);
+      background: var(--ui-bg);
+      color: var(--ui-fg);
+      font-family: var(--ui-font);
+    }
+
+    .range-input {
+      width: 100%;
+    }
+
+    .color-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .token-name {
+      font-size: 0.75rem;
+    }
+
+    .color-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hex-readout {
+      font-size: 0.7rem;
+      color: var(--ui-muted);
+      font-family: monospace;
+    }
+
+    .color-picker {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius-sm);
+      cursor: pointer;
+      background: none;
+    }
+
+    .drawer-footer {
+      padding: 1rem;
+      border-top: 1px solid var(--ui-border);
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .reset-btn {
+      flex: 1;
+      padding: 0.5rem;
+      background: var(--ui-secondary);
+      color: var(--ui-secondary-fg);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .copy-btn {
+      flex: 2;
+      padding: 0.5rem;
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      border: none;
+      border-radius: var(--ui-radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }

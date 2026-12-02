@@ -1,5 +1,14 @@
 <!-- Trigger Wrapper -->
-<button #triggerEl class="popover-trigger btn-reset" (click)="toggle()">
+<button
+    #triggerEl
+    type="button"
+    class="popover-trigger btn-reset"
+    [disabled]="disabled()"
+    [attr.aria-label]="triggerAriaLabel()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="dialog"
+    (click)="toggle()"
+>
     <ng-content select="[popoverTrigger]"></ng-content>
 </button>
 

@@ -1,0 +1,110 @@
+@if (!isOpen()) {
+      <button type="button" class="launcher-btn" (click)="isOpen.set(true)">
+        Customize Theme
+      </button>
+    } @else {
+      <aside class="drawer">
+        <div class="drawer-header">
+          <strong>Theme Editor</strong>
+          <button type="button" class="close-btn" (click)="isOpen.set(false)">✕</button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- Presets -->
+          <div>
+            <span class="section-label">Presets</span>
+            <div class="preset-row">
+              @for (name of presetNames; track name) {
+                <button type="button" class="preset-btn" (click)="theme.applyPreset(name)">
+                  {{ name }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Typography & Shape -->
+          <div>
+            <span class="section-label">Typography & Shape</span>
+            <div class="field-stack">
+              <div>
+                <div class="field-label">Font Family</div>
+                <select
+                  class="select-input"
+                  [value]="theme.tokens()['--ui-font']"
+                  (change)="onFontChange($event)"
+                >
+                  <option value='system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'>
+                    System Sans
+                  </option>
+                  <option value='"Inter", sans-serif'>Inter</option>
+                  <option value='Georgia, Cambria, "Times New Roman", serif'>Serif</option>
+                  <option value="ui-monospace, SFMono-Regular, Menlo, monospace">Monospace</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="field-label-row">
+                  <span>Border Radius</span>
+                  <span class="muted-text">{{ theme.tokens()['--ui-radius'] }}</span>
+                </div>
+                <input
+                  type="range"
+                  class="range-input"
+                  min="0"
+                  max="1.5"
+                  step="0.125"
+                  [value]="radiusNumeric()"
+                  (input)="onRadiusChange($event)"
+                />
+              </div>
+
+              <div>
+                <div class="field-label-row">
+                  <span>Disabled Opacity</span>
+                  <span class="muted-text">{{ theme.tokens()['--ui-disabled-opacity'] }}</span>
+                </div>
+                <input
+                  type="range"
+                  class="range-input"
+                  min="0.1"
+                  max="0.9"
+                  step="0.05"
+                  [value]="theme.tokens()['--ui-disabled-opacity']"
+                  (input)="onOpacityChange($event)"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Color Groups -->
+          @for (group of colorGroups; track group.title) {
+            <div>
+              <span class="section-label">{{ group.title }}</span>
+              <div class="color-list">
+                @for (key of group.keys; track key) {
+                  <div class="color-row">
+                    <code class="token-name">{{ key.replace('--ui-', '') }}</code>
+                    <div class="color-controls">
+                      <span class="hex-readout">{{ theme.tokens()[key] }}</span>
+                      <input
+                        type="color"
+                        class="color-picker"
+                        [value]="asHexPickerValue(theme.tokens()[key])"
+                        (input)="onColorChange(key, $event)"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" class="reset-btn" (click)="theme.reset()">Reset</button>
+          <button type="button" class="copy-btn" (click)="copyCss()">
+            {{ copied() ? 'Copied CSS!' : 'Copy :root CSS' }}
+          </button>
+        </div>
+      </aside>
+    }

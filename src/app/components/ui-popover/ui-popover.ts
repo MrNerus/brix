@@ -6,7 +6,8 @@ import {
   Renderer2,
   inject,
   signal,
-  input
+  input,
+  output
 } from '@angular/core';
 
 
@@ -24,12 +25,17 @@ export class PopoverComponent {
   /** Optional custom class(es) passed from the parent component */
   popoverClass = input('');
   toggleIgnoreDelay = input(100);
+  triggerAriaLabel = input<string | null>(null);
+  positionAnchor = input<HTMLElement | null>(null);
+
+  openChange = output<boolean>();
 
   @ViewChild('triggerEl', { static: true }) triggerEl!: ElementRef<HTMLElement>;
   @ViewChild('popoverEl', { static: true }) popoverEl!: ElementRef<HTMLElement>;
 
   private renderer = inject(Renderer2);
   isMobile = signal(this.checkIsMobile());
+  isOpen = signal(false);
   private closedAt: number = Date.now();
 
   @HostListener('window:resize')
@@ -87,7 +93,11 @@ export class PopoverComponent {
 
     if (toggleEvent.newState === 'closed') {
       this.closedAt = Date.now();
+      this.isOpen.set(false);
+      this.openChange.emit(false);
     } else if (toggleEvent.newState === 'open') {
+      this.isOpen.set(true);
+      this.openChange.emit(true);
       this.isMobile.set(this.checkIsMobile());
       queueMicrotask(() => this.updatePosition());
     }
@@ -105,7 +115,8 @@ export class PopoverComponent {
       return;
     }
 
-    const triggerRect = this.triggerEl.nativeElement.getBoundingClientRect();
+    const anchorEl = this.positionAnchor() ?? this.triggerEl.nativeElement;
+    const triggerRect = anchorEl.getBoundingClientRect();
     const popRect = popover.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;

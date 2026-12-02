@@ -1,11 +1,109 @@
-<input
-    type="date"
-    class="ui-date"
-    [class]="cls()"
-    [min]="min()"
-    [max]="max()"
-    [value]="valueAsString()"
-    [disabled]="_disabled()"
-    (change)="onChangeDate($event)"
-    (blur)="onTouched()"
-/>
+<ng-template #segmentList let-parts>
+  @for (part of parts; track part.type === 'segment' ? part.spec.id : 'lit-' + $index) {
+    @if (part.type === 'literal') {
+      <span class="ui-dp-sep" aria-hidden="true">{{ part.text }}</span>
+    } @else {
+      <span
+        class="ui-dp-seg"
+        [class.is-placeholder]="isSegmentEmpty(part.spec)"
+        [attr.data-seg-id]="part.spec.id"
+        role="spinbutton"
+        [attr.tabindex]="isDisabled() ? -1 : 0"
+        [attr.aria-label]="part.spec.ariaLabel"
+        [attr.aria-valuemin]="getSegmentMin(part.spec)"
+        [attr.aria-valuemax]="getSegmentMax(part.spec)"
+        [attr.aria-valuenow]="getSegmentValueNow(part.spec)"
+        [attr.aria-valuetext]="getSegmentValueText(part.spec)"
+        [attr.aria-disabled]="isDisabled() ? 'true' : null"
+        [attr.aria-invalid]="showInvalidState() ? 'true' : null"
+        (keydown)="onSegmentKeydown($event, part.spec)"
+        (focus)="onSegmentFocus(part.spec)"
+        (blur)="onSegmentBlur()"
+      >{{ getSegmentDisplay(part.spec) }}</span>
+    }
+  }
+</ng-template>
+
+<div
+  #controlEl
+  class="ui-dp"
+  [class]="cls()"
+  [class.is-disabled]="isDisabled()"
+  [class.is-invalid]="showInvalidState()"
+  [attr.data-disabled]="isDisabled() ? 'true' : null"
+  [attr.data-invalid]="showInvalidState() ? 'true' : null"
+  role="group"
+  [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel()"
+  [attr.aria-labelledby]="ariaLabelledBy()"
+  [attr.aria-disabled]="isDisabled() ? 'true' : null"
+  (click)="onContainerClick($event)"
+  (focusout)="onContainerFocusOut($event)"
+  (paste)="onPaste($event)"
+>
+  <div class="ui-dp-segments">
+    <ng-container *ngTemplateOutlet="segmentList; context: { $implicit: startParts() }" />
+
+    @if (mode() === 'range') {
+      <span class="ui-dp-range-sep" aria-hidden="true">–</span>
+      <ng-container *ngTemplateOutlet="segmentList; context: { $implicit: endParts() }" />
+    }
+
+    @if (mode() === 'multiple' && multipleDays().length > 1) {
+      <span class="ui-dp-multi-badge" [attr.aria-label]="multipleDays().length + ' dates selected'">
+        +{{ multipleDays().length - 1 }}
+      </span>
+    }
+  </div>
+
+  <app-popover
+    #popoverRef
+    [disabled]="isDisabled()"
+    [popoverClass]="effectivePopoverClass()"
+    [positionAnchor]="controlEl"
+    triggerAriaLabel="Open calendar"
+    (openChange)="onPopoverOpenChange($event)"
+  >
+    <span popoverTrigger class="ui-dp-trigger" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.85"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </svg>
+    </span>
+
+    <app-calendar
+      #calendarRef
+      [calendarSystem]="effectivePopupSystem()"
+      (calendarSystemChange)="onPopupCalendarSystemChange($event)"
+      [allowCalendarSwitch]="allowCalendarSwitch()"
+      [availableCalendarSystems]="availableCalendarSystems()"
+      [format]="effectivePopupFormat()"
+      [mode]="mode()"
+      [captionLayout]="captionLayout()"
+      [numberOfMonths]="numberOfMonths()"
+      [showOutsideDays]="showOutsideDays()"
+      [required]="required()"
+      [minDate]="calendarMinDateInput()"
+      [maxDate]="calendarMaxDateInput()"
+      [disabledDates]="calendarDisabledDatesInput()"
+      [defaultMonth]="effectiveCalendarDefaultMonth()"
+      [monthNames]="monthNames()"
+      [shortMonthNames]="shortMonthNames()"
+      [weekdayNames]="weekdayNames()"
+      [weekdayFullNames]="weekdayFullNames()"
+      [cls]="effectiveCalendarClass()"
+      [value]="calendarSyncValue()"
+      [disabled]="isDisabled()"
+      (dateChange)="onCalendarDateChange($event)"
+      (monthChange)="monthChange.emit($event)"
+    />
+  </app-popover>
+</div>

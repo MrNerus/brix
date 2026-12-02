@@ -535,7 +535,61 @@ export function convertCalendarDate(
 // Date Format Parsing & Formatting
 // ============================================================================
 
-const FORMAT_TOKEN_REGEX = /YYYY|yyyy|YY|yy|MMMM|mmmm|MMM|mmm|MM|mm|M|m|DD|dd|D|d/g;
+export const FORMAT_TOKEN_REGEX = /YYYY|yyyy|YY|yy|MMMM|mmmm|MMM|mmm|MM|mm|M|m|DD|dd|D|d/g;
+
+export type CalendarMode = 'single' | 'range' | 'multiple';
+export type CalendarCaptionLayout = 'label' | 'dropdown';
+
+export interface CalendarDualDateValue {
+  english: string | null;
+  nepali: string | null;
+}
+
+export interface CalendarDualRangeValue {
+  english: { from: string | null; to: string | null };
+  nepali: { from: string | null; to: string | null };
+}
+
+export interface CalendarDualMultipleValue {
+  english: (string | null)[];
+  nepali: (string | null)[];
+}
+
+export type CalendarEmittedValue =
+  | CalendarDualDateValue
+  | CalendarDualRangeValue
+  | CalendarDualMultipleValue;
+
+export type CalendarDateInput =
+  | string
+  | Date
+  | CalendarDate
+  | {
+      english?: string | Date | CalendarDate | null;
+      nepali?: string | Date | CalendarDate | null;
+    };
+
+export type CalendarRangeInput =
+  | { from?: CalendarDateInput | null; to?: CalendarDateInput | null }
+  | {
+      english?: { from?: string | Date | CalendarDate | null; to?: string | Date | CalendarDate | null } | null;
+      nepali?: { from?: string | Date | CalendarDate | null; to?: string | Date | CalendarDate | null } | null;
+    };
+
+export type CalendarMultipleInput =
+  | CalendarDateInput[]
+  | {
+      english?: (string | Date | CalendarDate | null)[] | null;
+      nepali?: (string | Date | CalendarDate | null)[] | null;
+    };
+
+export type CalendarMonthInput = CalendarYearMonth | CalendarDate | Date | string;
+
+export type CalendarValue =
+  | CalendarEmittedValue
+  | CalendarDateInput
+  | CalendarRangeInput
+  | CalendarMultipleInput;
 
 export function getFormatGranularity(format: string): CalendarSelectionGranularity {
   const fmt = (format || 'yyyy-mm-dd').trim();
@@ -605,7 +659,7 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function resolveTwoDigitYear(yy: number, cfg: CalendarSystemConfig): number {
+export function resolveTwoDigitYear(yy: number, cfg: CalendarSystemConfig): number {
   const todayYear = getTodayInSystem(cfg.id)?.year ?? cfg.startYear;
   const baseCentury = Math.floor(todayYear / 100) * 100;
   const candidates = [baseCentury - 100 + yy, baseCentury + yy, baseCentury + 100 + yy].filter(
@@ -625,12 +679,17 @@ function matchMonthName(raw: string, cfg: CalendarSystemConfig): number | null {
   return null;
 }
 
-function parseWithPattern(
+export interface ParsedDateParts {
+  year: number | null;
+  month: number | null;
+  day: number | null;
+}
+
+export function parseRawDateTokens(
   rawInput: string,
   format: string,
   cfg: CalendarSystemConfig,
-  referenceYear?: number,
-): CalendarDate | null {
+): ParsedDateParts | null {
   const trimmed = rawInput.trim();
   if (!trimmed) return null;
 
@@ -688,6 +747,19 @@ function parseWithPattern(
     }
   }
 
+  return { year, month, day };
+}
+
+function parseWithPattern(
+  rawInput: string,
+  format: string,
+  cfg: CalendarSystemConfig,
+  referenceYear?: number,
+): CalendarDate | null {
+  const parts = parseRawDateTokens(rawInput, format, cfg);
+  if (!parts) return null;
+
+  const { year, month, day } = parts;
   const fallbackYear = referenceYear ?? getTodayInSystem(cfg.id)?.year ?? cfg.startYear;
   const resolvedMonth = month ?? 1;
   const resolvedDay = day ?? 1;
@@ -724,4 +796,239 @@ export function parseFormattedDate(
     if (iso) return iso;
   }
   return null;
+}
+
+// ============================================================================
+// Shared Calendar Value Resolution & Dual-Payload Helpers
+// ============================================================================
+
+function isRecordValue(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v) && !(v instanceof Date);
+}
+
+export function isCalendarDateObj(v: unknown): v is CalendarDate {
+  return (
+    isRecordValue(v) &&
+    typeof v['year'] === 'number' &&
+    typeof v['month'] === 'number' &&
+    typeof v['day'] === 'number'
+  );
+}
+
+export function isCalendarYearMonthObj(v: unknown): v is CalendarYearMonth {
+  return (
+    isRecordValue(v) &&
+    typeof v['year'] === 'number' &&
+    typeof v['month'] === 'number' &&
+    !('day' in v)
+  );
+}
+
+export function isDualPayload(v: unknown): v is { english?: unknown; nepali?: unknown } {
+  return isRecordValue(v) && ('english' in v || 'nepali' in v);
+}
+
+export function isRangePayload(v: unknown): v is { from?: unknown; to?: unknown } {
+  return isRecordValue(v) && ('from' in v || 'to' in v);
+}
+
+export function getMonthDayReferenceYear(cfg: CalendarSystemConfig): number {
+  // Leap year 2024 for AD guarantees Feb 29 can always be viewed and picked in mm-dd / dd-mm
+  if (cfg.id === 'AD') return 2024;
+  return getTodayInSystem(cfg.id)?.year ?? cfg.startYear;
+}
+
+export function resolvePrimitiveToUniversalDay(
+  val: unknown,
+  system: CalendarSystem,
+  format: string,
+): number | null {
+  if (val === null || val === undefined) return null;
+  if (val instanceof Date) {
+    if (Number.isNaN(val.getTime())) return null;
+    return gregorianToUniversalDay(val.getFullYear(), val.getMonth() + 1, val.getDate());
+  }
+  const cfg = getCalendarConfig(system);
+  if (isCalendarDateObj(val)) {
+    return cfg.toUniversalDay(val);
+  }
+  if (typeof val === 'string') {
+    const refYear =
+      getFormatGranularity(format) === 'month-day'
+        ? getMonthDayReferenceYear(cfg)
+        : undefined;
+    const parsed = parseFormattedDate(val, format, system, refYear);
+    return parsed ? cfg.toUniversalDay(parsed) : null;
+  }
+  return null;
+}
+
+export function resolveSingleInputToUniversalDay(
+  inputVal: unknown,
+  system: CalendarSystem,
+  format: string,
+): number | null {
+  if (inputVal === null || inputVal === undefined) return null;
+
+  if (isDualPayload(inputVal)) {
+    const activeBranch = system === 'BS' ? inputVal.nepali : inputVal.english;
+    if (activeBranch !== null && activeBranch !== undefined) {
+      const u = resolvePrimitiveToUniversalDay(activeBranch, system, format);
+      if (u !== null) return u;
+    }
+    if (inputVal.english !== null && inputVal.english !== undefined) {
+      const u = resolvePrimitiveToUniversalDay(inputVal.english, 'AD', format);
+      if (u !== null) return u;
+    }
+    if (inputVal.nepali !== null && inputVal.nepali !== undefined) {
+      const u = resolvePrimitiveToUniversalDay(inputVal.nepali, 'BS', format);
+      if (u !== null) return u;
+    }
+    return null;
+  }
+
+  return resolvePrimitiveToUniversalDay(inputVal, system, format);
+}
+
+export function resolveRangeInputToUniversalDays(
+  inputVal: unknown,
+  system: CalendarSystem,
+  format: string,
+): { from: number | null; to: number | null } | null {
+  if (!inputVal) return null;
+
+  if (isDualPayload(inputVal)) {
+    const preferSys: CalendarSystem = system === 'BS' ? 'BS' : 'AD';
+    const primaryBranch = preferSys === 'BS' ? inputVal.nepali : inputVal.english;
+    const fallbackSys: CalendarSystem = preferSys === 'BS' ? 'AD' : 'BS';
+    const fallbackBranch = preferSys === 'BS' ? inputVal.english : inputVal.nepali;
+
+    if (isRangePayload(primaryBranch)) {
+      const from = resolvePrimitiveToUniversalDay(primaryBranch.from, preferSys, format);
+      const to = resolvePrimitiveToUniversalDay(primaryBranch.to, preferSys, format);
+      if (from !== null || to !== null) return { from, to };
+    }
+    if (isRangePayload(fallbackBranch)) {
+      const from = resolvePrimitiveToUniversalDay(fallbackBranch.from, fallbackSys, format);
+      const to = resolvePrimitiveToUniversalDay(fallbackBranch.to, fallbackSys, format);
+      if (from !== null || to !== null) return { from, to };
+    }
+    return null;
+  }
+
+  if (isRangePayload(inputVal)) {
+    const from = resolveSingleInputToUniversalDay(inputVal.from, system, format);
+    const to = resolveSingleInputToUniversalDay(inputVal.to, system, format);
+    if (from === null && to === null) return null;
+    return { from, to };
+  }
+
+  return null;
+}
+
+export function resolveMultipleInputToUniversalDays(
+  inputVal: unknown,
+  system: CalendarSystem,
+  format: string,
+): number[] {
+  if (!inputVal) return [];
+
+  let items: unknown[] | null = null;
+  let targetSystem = system;
+
+  if (Array.isArray(inputVal)) {
+    items = inputVal;
+  } else if (isDualPayload(inputVal)) {
+    if (system === 'BS' && Array.isArray(inputVal.nepali) && inputVal.nepali.length > 0) {
+      items = inputVal.nepali;
+      targetSystem = 'BS';
+    } else if (system === 'AD' && Array.isArray(inputVal.english) && inputVal.english.length > 0) {
+      items = inputVal.english;
+      targetSystem = 'AD';
+    } else if (Array.isArray(inputVal.english) && inputVal.english.length > 0) {
+      items = inputVal.english;
+      targetSystem = 'AD';
+    } else if (Array.isArray(inputVal.nepali) && inputVal.nepali.length > 0) {
+      items = inputVal.nepali;
+      targetSystem = 'BS';
+    }
+  }
+
+  if (!items) return [];
+
+  const resolved: number[] = [];
+  const seen = new Set<number>();
+  for (const item of items) {
+    const u = resolveSingleInputToUniversalDay(item, targetSystem, format);
+    if (u !== null && !seen.has(u)) {
+      seen.add(u);
+      resolved.push(u);
+    }
+  }
+  return resolved.sort((a, b) => a - b);
+}
+
+export function parseCalendarMonthInput(
+  val: CalendarMonthInput,
+  system: CalendarSystem,
+  format: string,
+): CalendarYearMonth | null {
+  const cfg = getCalendarConfig(system);
+  if (val instanceof Date) {
+    if (Number.isNaN(val.getTime())) return null;
+    const u = gregorianToUniversalDay(val.getFullYear(), val.getMonth() + 1, val.getDate());
+    const converted = cfg.fromUniversalDay(u);
+    return converted ? { year: converted.year, month: converted.month } : null;
+  }
+  if (isCalendarDateObj(val) || isCalendarYearMonthObj(val)) {
+    return { year: val.year, month: val.month };
+  }
+  if (typeof val === 'string') {
+    const parsed =
+      parseFormattedDate(val, format, system) ??
+      parseFormattedDate(val, 'yyyy-mm', system) ??
+      parseFormattedDate(val, 'mm-yyyy', system);
+    return parsed ? { year: parsed.year, month: parsed.month } : null;
+  }
+  return null;
+}
+
+export function buildCalendarEmittedPayload(
+  mode: CalendarMode,
+  format: string,
+  selection: {
+    single?: number | null;
+    range?: { from: number | null; to: number | null } | null;
+    multiple?: number[];
+  },
+): CalendarEmittedValue | null {
+  if (mode === 'single') {
+    const day = selection.single ?? null;
+    if (day === null) return null;
+    return {
+      english: formatUniversalDay(day, format, 'AD'),
+      nepali: formatUniversalDay(day, format, 'BS'),
+    };
+  }
+
+  if (mode === 'multiple') {
+    const days = selection.multiple ?? [];
+    return {
+      english: days.map((d) => formatUniversalDay(d, format, 'AD')),
+      nepali: days.map((d) => formatUniversalDay(d, format, 'BS')),
+    };
+  }
+
+  const range = selection.range ?? null;
+  if (!range || (range.from === null && range.to === null)) return null;
+  return {
+    english: {
+      from: formatUniversalDay(range.from, format, 'AD'),
+      to: formatUniversalDay(range.to, format, 'AD'),
+    },
+    nepali: {
+      from: formatUniversalDay(range.from, format, 'BS'),
+      to: formatUniversalDay(range.to, format, 'BS'),
+    },
+  };
 }

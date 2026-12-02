@@ -1,5 +1,8 @@
 <main>
   <section>
+    <app-theme-customizer></app-theme-customizer>
+  </section>
+  <section>
     <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Donut Chart</h1>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center;">
       <app-donut-chart
@@ -63,6 +66,12 @@
         <app-toggle formControlName="active"></app-toggle>
   
         <app-radio-group formControlName="plan" [options]="plans"></app-radio-group>
+
+        <app-date-picker
+          formControlName="birthday"
+          calendarSystem="BS"
+          format="yyyy-mm-dd"
+        />
   
         <!-- <app-date-picker formControlName="birthday"></app-date-picker> -->
   
@@ -127,16 +136,21 @@
     </div>
   </section>
   
-  <!-- <section>
+  <section>
     <h1 style="font-size: 1.5rem; color: var(--ui-fg)">Inputs</h1>
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: center;">
 
       <app-date-picker
         calendarSystem="BS"
-        format="dd-mm-yyyy"
+        format="yyyy-mm-dd"
+      />
+      
+      <app-date-picker
+        calendarSystem="BS"
+        format="yyyy-mm"
       />
     </div>
-  </section> -->
+  </section>
   
   
   <router-outlet />

@@ -1,7 +1,11 @@
 .popover-trigger {
     display: inline-flex;
     cursor: pointer;
-    
+}
+
+.popover-trigger:disabled {
+    cursor: not-allowed;
+    opacity: var(--ui-disabled-opacity);
 }
 
 .btn-reset {
@@ -16,6 +20,12 @@
   display: inline-flex;
   align-items: center;
   outline: none;
+}
+
+.btn-reset:focus-visible {
+  outline: 2px solid var(--ui-fg);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-sm);
 }
 
 /* Base layout & smooth open/close transition */
